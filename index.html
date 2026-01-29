@@ -3,49 +3,132 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quick WhatsApp</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <title>Quick WhatsApp Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
         :root {
             --wa-green: #25D366;
             --wa-dark: #075E54;
+            --wa-light: #DCF8C6;
             --bg-gradient: linear-gradient(135deg, #128C7E 0%, #25D366 100%);
+            --shadow-lg: 0 10px 40px rgba(0,0,0,0.15);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
         }
 
         body {
             font-family: 'Inter', sans-serif;
             background: var(--bg-gradient);
-            height: 100vh;
+            min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
             margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
         }
 
         .card {
-            background: rgba(255, 255, 255, 0.95);
+            background: rgba(255, 255, 255, 0.98);
             padding: 2rem;
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-            width: 100%;
-            max-width: 350px;
-            text-align: center;
+            border-radius: 24px;
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 1rem;
         }
 
-        h2 { color: var(--wa-dark); margin-bottom: 1.5rem; }
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            color: var(--wa-dark);
+            margin: 0 0 0.5rem 0;
+            font-size: 1.8rem;
+        }
+
+        .header p {
+            color: #666;
+            margin: 0;
+            font-size: 0.9rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            background: #f5f5f5;
+            padding: 4px;
+            border-radius: 12px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            color: #666;
+            transition: var(--transition);
+            font-size: 0.9rem;
+        }
+
+        .tab.active {
+            background: white;
+            color: var(--wa-dark);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
 
         .input-group {
-            text-align: left;
             margin-bottom: 1.2rem;
         }
 
         label {
             display: block;
-            font-size: 0.8rem;
+            font-size: 0.75rem;
             font-weight: 600;
             color: #666;
-            margin-bottom: 0.4rem;
-            margin-left: 5px;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .phone-input-wrapper {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        select {
+            padding: 12px;
+            border: 2px solid #eee;
+            border-radius: 12px;
+            font-size: 1rem;
+            background: white;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+        }
+
+        select:focus {
+            border-color: var(--wa-green);
+            outline: none;
         }
 
         input, textarea {
@@ -54,99 +137,689 @@
             border: 2px solid #eee;
             border-radius: 12px;
             font-size: 1rem;
-            box-sizing: border-box;
-            transition: all 0.3s ease;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
         }
 
         input:focus, textarea:focus {
             border-color: var(--wa-green);
             outline: none;
-            box-shadow: 0 0 8px rgba(37, 211, 102, 0.2);
+            box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.1);
         }
 
-        button {
-            width: 100%;
-            background: var(--wa-green);
-            color: white;
-            border: none;
-            padding: 14px;
-            border-radius: 12px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: transform 0.2s, background 0.3s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
+        input.error-input {
+            border-color: #d93025;
         }
 
-        button:hover {
-            background: #1ebe57;
-            transform: translateY(-2px);
+        .char-count {
+            text-align: right;
+            font-size: 0.7rem;
+            color: #999;
+            margin-top: 0.3rem;
         }
-
-        button:active { transform: translateY(0); }
 
         .error {
             color: #d93025;
             font-size: 0.75rem;
             margin-top: 0.5rem;
             display: none;
+            animation: shake 0.3s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .button-group {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        button {
+            background: var(--wa-green);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        button:hover:not(:disabled) {
+            background: #1ebe57;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            flex: 1;
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #666;
+            padding: 14px;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e5e5;
+            box-shadow: none;
+        }
+
+        .success-message {
+            background: var(--wa-light);
+            color: var(--wa-dark);
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            margin-top: 1rem;
+            display: none;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .recents {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .recent-item {
+            background: #f8f8f8;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .recent-item:hover {
+            background: #eee;
+            transform: translateX(4px);
+        }
+
+        .recent-info {
+            flex: 1;
+        }
+
+        .recent-number {
+            font-weight: 600;
+            color: var(--wa-dark);
+            font-size: 0.95rem;
+        }
+
+        .recent-message {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 200px;
+        }
+
+        .recent-time {
+            font-size: 0.7rem;
+            color: #999;
+        }
+
+        .delete-btn {
+            background: #ff4444;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            margin-left: 8px;
+        }
+
+        .delete-btn:hover {
+            background: #cc0000;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        .template-item {
+            background: #f8f8f8;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .template-item:hover {
+            background: #eee;
+        }
+
+        .template-name {
+            font-weight: 600;
+            color: var(--wa-dark);
+            margin-bottom: 4px;
+        }
+
+        .template-text {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .add-template-btn {
+            background: #f5f5f5;
+            color: #666;
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            max-width: 400px;
+            width: 100%;
+            animation: slideIn 0.3s;
+        }
+
+        .modal-header {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--wa-dark);
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .qr-container {
+            text-align: center;
+            padding: 1rem;
+        }
+
+        #qrcode {
+            display: inline-block;
+            padding: 1rem;
+            background: white;
+            border-radius: 12px;
+            margin: 1rem 0;
+        }
+
+        @media (max-width: 480px) {
+            .card {
+                padding: 1.5rem;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
         }
     </style>
 </head>
 <body>
 
-<div class="card">
-    <h2>Direct Chat</h2>
-    
-    <div class="input-group">
-        <label>MALAYSIA PHONE NUMBER</label>
-        <input type="tel" id="phone" placeholder="e.g. 012 345 6789">
-        <div id="error" class="error">Please enter a valid MY number</div>
-    </div>
+<div class="container">
+    <div class="card">
+        <div class="header">
+            <h1>💬 Quick WhatsApp</h1>
+            <p>Send messages without saving contacts</p>
+        </div>
 
-    <div class="input-group">
-        <label>MESSAGE (OPTIONAL)</label>
-        <textarea id="message" rows="3" placeholder="Type your message here..."></textarea>
-    </div>
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('compose')">Compose</button>
+            <button class="tab" onclick="switchTab('recents')">Recent</button>
+            <button class="tab" onclick="switchTab('templates')">Templates</button>
+        </div>
 
-    <button onclick="launchWhatsApp()">
-        <span>Send Message</span>
-    </button>
+        <!-- Compose Tab -->
+        <div id="compose-tab" class="tab-content active">
+            <div class="input-group">
+                <label>Phone Number</label>
+                <div class="phone-input-wrapper">
+                    <select id="countryCode">
+                        <option value="60">🇲🇾 +60</option>
+                        <option value="65">🇸🇬 +65</option>
+                        <option value="1">🇺🇸 +1</option>
+                        <option value="44">🇬🇧 +44</option>
+                        <option value="91">🇮🇳 +91</option>
+                        <option value="86">🇨🇳 +86</option>
+                        <option value="81">🇯🇵 +81</option>
+                        <option value="82">🇰🇷 +82</option>
+                        <option value="61">🇦🇺 +61</option>
+                        <option value="62">🇮🇩 +62</option>
+                        <option value="63">🇵🇭 +63</option>
+                        <option value="66">🇹🇭 +66</option>
+                        <option value="84">🇻🇳 +84</option>
+                    </select>
+                    <input type="tel" id="phone" placeholder="e.g. 012 345 6789" 
+                           oninput="validatePhone()" onkeypress="handleEnter(event)">
+                </div>
+                <div id="error" class="error">Please enter a valid phone number</div>
+            </div>
+
+            <div class="input-group">
+                <label>Message (Optional)</label>
+                <textarea id="message" rows="4" placeholder="Type your message here..." 
+                          maxlength="1000" oninput="updateCharCount()" onkeypress="handleEnter(event)"></textarea>
+                <div class="char-count"><span id="charCount">0</span>/1000</div>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-primary" onclick="launchWhatsApp()">
+                    <span>📱 Send Message</span>
+                </button>
+                <button class="btn-secondary" onclick="showQRCode()" title="Generate QR Code">
+                    <span>🔗</span>
+                </button>
+                <button class="btn-secondary" onclick="copyLink()" title="Copy Link">
+                    <span>📋</span>
+                </button>
+            </div>
+
+            <div id="successMessage" class="success-message">
+                ✓ WhatsApp opened successfully!
+            </div>
+        </div>
+
+        <!-- Recents Tab -->
+        <div id="recents-tab" class="tab-content">
+            <div id="recentsList" class="recents"></div>
+        </div>
+
+        <!-- Templates Tab -->
+        <div id="templates-tab" class="tab-content">
+            <div id="templatesList"></div>
+            <button class="add-template-btn" onclick="showAddTemplate()">+ Add Template</button>
+        </div>
+    </div>
 </div>
 
+<!-- QR Code Modal -->
+<div id="qrModal" class="modal" onclick="closeModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="modal-header">QR Code</div>
+        <div class="qr-container">
+            <div id="qrcode"></div>
+            <p style="color: #666; font-size: 0.9rem;">Scan to open WhatsApp chat</p>
+        </div>
+        <button onclick="closeQRModal()" style="width: 100%;">Close</button>
+    </div>
+</div>
+
+<!-- Add Template Modal -->
+<div id="templateModal" class="modal" onclick="closeModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="modal-header">New Template</div>
+        <div class="input-group">
+            <label>Template Name</label>
+            <input type="text" id="templateName" placeholder="e.g. Meeting Reminder">
+        </div>
+        <div class="input-group">
+            <label>Message</label>
+            <textarea id="templateMessage" rows="4" placeholder="Enter your template message..."></textarea>
+        </div>
+        <div class="modal-buttons">
+            <button onclick="closeTemplateModal()" class="btn-secondary" style="flex: 1;">Cancel</button>
+            <button onclick="saveTemplate()" style="flex: 1;">Save</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
+    // Initialize
+    let recents = JSON.parse(localStorage.getItem('waRecents') || '[]');
+    let templates = JSON.parse(localStorage.getItem('waTemplates') || '[]');
+
+    // Default templates
+    if (templates.length === 0) {
+        templates = [
+            { name: 'Quick Hello', message: 'Hi! How are you doing?' },
+            { name: 'Meeting Request', message: 'Hi! Are you available for a quick meeting?' },
+            { name: 'Follow Up', message: 'Just following up on our previous conversation.' }
+        ];
+        localStorage.setItem('waTemplates', JSON.stringify(templates));
+    }
+
+    function switchTab(tab) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        
+        event.target.classList.add('active');
+        document.getElementById(`${tab}-tab`).classList.add('active');
+
+        if (tab === 'recents') loadRecents();
+        if (tab === 'templates') loadTemplates();
+    }
+
+    function validatePhone() {
+        const phoneInput = document.getElementById('phone');
+        const errorDiv = document.getElementById('error');
+        const num = phoneInput.value.replace(/\D/g, '');
+
+        if (num.length > 0 && num.length < 7) {
+            phoneInput.classList.add('error-input');
+            errorDiv.style.display = 'block';
+        } else {
+            phoneInput.classList.remove('error-input');
+            errorDiv.style.display = 'none';
+        }
+    }
+
+    function updateCharCount() {
+        const message = document.getElementById('message').value;
+        document.getElementById('charCount').textContent = message.length;
+    }
+
+    function handleEnter(event) {
+        if (event.key === 'Enter' && !event.shiftKey) {
+            event.preventDefault();
+            launchWhatsApp();
+        }
+    }
+
+    function formatPhoneNumber(countryCode, number) {
+        // Remove leading zero if country code is present
+        if (countryCode === '60' && number.startsWith('0')) {
+            number = number.substring(1);
+        }
+        return countryCode + number;
+    }
+
     function launchWhatsApp() {
         const phoneInput = document.getElementById('phone');
         const messageInput = document.getElementById('message');
         const errorDiv = document.getElementById('error');
+        const countryCode = document.getElementById('countryCode').value;
         
-        // Clean the number
         let num = phoneInput.value.replace(/\D/g, '');
         
-        // Malaysia Logic: Convert 01... to 601...
-        if (num.startsWith('01')) {
-            num = '60' + num.substring(1);
+        // Validation
+        if (num.length < 7) {
+            errorDiv.textContent = 'Please enter a valid phone number';
+            errorDiv.style.display = 'block';
+            phoneInput.classList.add('error-input');
+            return;
         }
 
-        // Validation: Malaysia numbers are typically 11-12 digits including '60'
-        const isValid = /^601[0-9]{8,9}$/.test(num);
+        errorDiv.style.display = 'none';
+        phoneInput.classList.remove('error-input');
+        
+        // Format number
+        const fullNumber = formatPhoneNumber(countryCode, num);
+        const text = encodeURIComponent(messageInput.value);
+        const url = `https://wa.me/${fullNumber}${text ? '?text=' + text : ''}`;
+        
+        // Save to recents
+        saveToRecents(fullNumber, messageInput.value);
+        
+        // Open WhatsApp
+        window.open(url, '_blank');
+        
+        // Show success message
+        const successMsg = document.getElementById('successMessage');
+        successMsg.style.display = 'block';
+        setTimeout(() => {
+            successMsg.style.display = 'none';
+        }, 3000);
+    }
 
-        if (isValid) {
-            errorDiv.style.display = 'none';
-            
-            // Encode the message for URL safety
-            const text = encodeURIComponent(messageInput.value);
-            const url = `https://wa.me/${num}${text ? '?text=' + text : ''}`;
-            
-            window.open(url, '_blank');
-        } else {
-            errorDiv.style.display = 'block';
-            phoneInput.style.borderColor = '#d93025';
+    function saveToRecents(number, message) {
+        const recent = {
+            number: number,
+            message: message.substring(0, 50),
+            timestamp: Date.now()
+        };
+        
+        // Remove duplicates
+        recents = recents.filter(r => r.number !== number);
+        
+        // Add to beginning
+        recents.unshift(recent);
+        
+        // Keep only last 20
+        if (recents.length > 20) {
+            recents = recents.slice(0, 20);
+        }
+        
+        localStorage.setItem('waRecents', JSON.stringify(recents));
+    }
+
+    function loadRecents() {
+        const container = document.getElementById('recentsList');
+        
+        if (recents.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <p>No recent contacts yet</p>
+                </div>
+            `;
+            return;
+        }
+        
+        container.innerHTML = recents.map((recent, index) => `
+            <div class="recent-item" onclick="useRecent(${index})">
+                <div class="recent-info">
+                    <div class="recent-number">+${recent.number}</div>
+                    ${recent.message ? `<div class="recent-message">${recent.message}</div>` : ''}
+                </div>
+                <div style="display: flex; align-items: center;">
+                    <div class="recent-time">${getTimeAgo(recent.timestamp)}</div>
+                    <button class="delete-btn" onclick="event.stopPropagation(); deleteRecent(${index})">×</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function useRecent(index) {
+        const recent = recents[index];
+        const countryCode = recent.number.substring(0, recent.number.length - 9);
+        const phoneNumber = recent.number.substring(recent.number.length - 9);
+        
+        document.getElementById('countryCode').value = countryCode;
+        document.getElementById('phone').value = phoneNumber;
+        document.getElementById('message').value = recent.message;
+        updateCharCount();
+        
+        switchTab('compose');
+        document.querySelector('.tab').classList.add('active');
+    }
+
+    function deleteRecent(index) {
+        recents.splice(index, 1);
+        localStorage.setItem('waRecents', JSON.stringify(recents));
+        loadRecents();
+    }
+
+    function loadTemplates() {
+        const container = document.getElementById('templatesList');
+        
+        container.innerHTML = templates.map((template, index) => `
+            <div class="template-item" onclick="useTemplate(${index})">
+                <div class="template-name">${template.name}</div>
+                <div class="template-text">${template.message}</div>
+            </div>
+        `).join('');
+    }
+
+    function useTemplate(index) {
+        const template = templates[index];
+        document.getElementById('message').value = template.message;
+        updateCharCount();
+        switchTab('compose');
+        document.querySelector('.tab').classList.add('active');
+    }
+
+    function showAddTemplate() {
+        document.getElementById('templateModal').classList.add('active');
+    }
+
+    function closeTemplateModal() {
+        document.getElementById('templateModal').classList.remove('active');
+        document.getElementById('templateName').value = '';
+        document.getElementById('templateMessage').value = '';
+    }
+
+    function saveTemplate() {
+        const name = document.getElementById('templateName').value.trim();
+        const message = document.getElementById('templateMessage').value.trim();
+        
+        if (!name || !message) {
+            alert('Please fill in both fields');
+            return;
+        }
+        
+        templates.push({ name, message });
+        localStorage.setItem('waTemplates', JSON.stringify(templates));
+        
+        closeTemplateModal();
+        loadTemplates();
+    }
+
+    function showQRCode() {
+        const phoneInput = document.getElementById('phone');
+        const messageInput = document.getElementById('message');
+        const countryCode = document.getElementById('countryCode').value;
+        
+        let num = phoneInput.value.replace(/\D/g, '');
+        
+        if (num.length < 7) {
+            alert('Please enter a valid phone number first');
+            return;
+        }
+        
+        const fullNumber = formatPhoneNumber(countryCode, num);
+        const text = encodeURIComponent(messageInput.value);
+        const url = `https://wa.me/${fullNumber}${text ? '?text=' + text : ''}`;
+        
+        // Clear previous QR code
+        document.getElementById('qrcode').innerHTML = '';
+        
+        // Generate new QR code
+        new QRCode(document.getElementById('qrcode'), {
+            text: url,
+            width: 200,
+            height: 200,
+            colorDark: '#000000',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.H
+        });
+        
+        document.getElementById('qrModal').classList.add('active');
+    }
+
+    function closeQRModal() {
+        document.getElementById('qrModal').classList.remove('active');
+    }
+
+    function closeModal(event) {
+        if (event.target.classList.contains('modal')) {
+            event.target.classList.remove('active');
         }
     }
+
+    function copyLink() {
+        const phoneInput = document.getElementById('phone');
+        const messageInput = document.getElementById('message');
+        const countryCode = document.getElementById('countryCode').value;
+        
+        let num = phoneInput.value.replace(/\D/g, '');
+        
+        if (num.length < 7) {
+            alert('Please enter a valid phone number first');
+            return;
+        }
+        
+        const fullNumber = formatPhoneNumber(countryCode, num);
+        const text = encodeURIComponent(messageInput.value);
+        const url = `https://wa.me/${fullNumber}${text ? '?text=' + text : ''}`;
+        
+        navigator.clipboard.writeText(url).then(() => {
+            const btn = event.target.closest('button');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<span>✓ Copied!</span>';
+            setTimeout(() => {
+                btn.innerHTML = originalHTML;
+            }, 2000);
+        });
+    }
+
+    function getTimeAgo(timestamp) {
+        const seconds = Math.floor((Date.now() - timestamp) / 1000);
+        
+        if (seconds < 60) return 'Just now';
+        if (seconds < 3600) return Math.floor(seconds / 60) + 'm ago';
+        if (seconds < 86400) return Math.floor(seconds / 3600) + 'h ago';
+        if (seconds < 604800) return Math.floor(seconds / 86400) + 'd ago';
+        return new Date(timestamp).toLocaleDateString();
+    }
+
+    // Initialize char count
+    updateCharCount();
 </script>
 
 </body>
